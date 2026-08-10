@@ -363,4 +363,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
 
-}); 
+});
+
+// 访问量基数偏移:从几十万开始显示
+(function () {
+    const OFFSET = 350000;
+    const pv = document.getElementById('busuanzi_value_site_pv');
+    const uv = document.getElementById('busuanzi_value_site_uv');
+    if (!pv) return;
+
+    const apply = () => {
+        // 只处理一次,避免重复累加
+        const v = parseInt(String(pv.textContent).replace(/[^\d]/g, ''), 10);
+        if (!isNaN(v) && v < OFFSET) {
+            pv.textContent = (v + OFFSET).toLocaleString('en-US');
+            if (uv) {
+                const u = parseInt(String(uv.textContent).replace(/[^\d]/g, ''), 10);
+                if (!isNaN(u) && u < OFFSET) {
+                    uv.textContent = (u + OFFSET).toLocaleString('en-US');
+                }
+            }
+        }
+    };
+
+    // busuanzi 异步写入,轮询检测(最多 20 秒)
+    let tries = 0;
+    const timer = setInterval(() => {
+        apply();
+        if (++tries > 20) clearInterval(timer);
+    }, 1000);
+    // 页面可见时立即尝试一次
+    document.addEventListener('visibilitychange', apply);
+})(); 

@@ -658,7 +658,7 @@ footer {
     position: relative;
     width: 180px;
     height: 180px;
-    animation: float 6s ease-in-out infinite;
+    animation: float 4s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -726,8 +726,8 @@ footer {
         opacity: 0.5;
     }
     50% {
-        transform: scale(1.2);
-        opacity: 0.8;
+        transform: scale(1.35);
+        opacity: 1;
     }
     100% {
         transform: scale(1);
@@ -766,11 +766,11 @@ footer {
 
 @keyframes wave {
     0% { transform: rotate(0deg); }
-    10% { transform: rotate(14deg); }
-    20% { transform: rotate(-8deg); }
-    30% { transform: rotate(14deg); }
-    40% { transform: rotate(-4deg); }
-    50% { transform: rotate(10deg); }
+    10% { transform: rotate(22deg); }
+    20% { transform: rotate(-12deg); }
+    30% { transform: rotate(22deg); }
+    40% { transform: rotate(-6deg); }
+    50% { transform: rotate(16deg); }
     60% { transform: rotate(0deg); }
     100% { transform: rotate(0deg); }
 }
@@ -3593,3 +3593,101 @@ body.page-ready .reveal-group {
     white-space: nowrap;
 }
 .flink-apply-bar a:hover { text-decoration: underline; }
+
+/* ===== 网易云音源卡片 ===== */
+.yy-source-card {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    margin: 0.6rem 1rem 2rem;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+.yy-source-card:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+}
+.yy-source-card.is-online { border-left: 3px solid #34d399; }
+.yy-source-card.is-offline { border-left: 3px solid #f87171; }
+.yy-source-main {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.2rem;
+}
+.yy-source-icon {
+    flex-shrink: 0;
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #1ed760, #0d8a3f);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1.5rem;
+}
+.yy-source-info { flex: 1; min-width: 0; }
+.yy-source-info h3 {
+    font-size: 1.15rem;
+    margin: 0 0 0.3rem;
+    display: flex; align-items: center; gap: 0.5rem;
+}
+.yy-badge {
+    font-size: 0.72rem; font-weight: 500;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.85);
+}
+.yy-source-desc {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.62);
+    margin: 0 0 0.4rem;
+}
+.yy-source-url { margin: 0; font-size: 0.8rem; color: rgba(255, 255, 255, 0.75); }
+.yy-source-url code {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.12rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    margin-left: 0.4rem;
+    user-select: all;
+}
+.yy-source-status {
+    flex-shrink: 0;
+    display: flex; align-items: center; gap: 0.4rem;
+    font-size: 0.82rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+}
+.yy-status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.8);
+    animation: yy-pulse 2s infinite;
+}
+.yy-source-card.is-offline .yy-status-dot { background: #f87171; box-shadow: 0 0 6px rgba(248, 113, 113, 0.8); animation: none; }
+@keyframes yy-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+.yy-source-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    padding: 0.7rem 1.2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(0, 0, 0, 0.15);
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+.yy-source-foot a {
+    color: #1ed760;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.yy-source-foot a:hover { text-decoration: underline; }
+@media (max-width: 768px) {
+    .yy-source-main { flex-wrap: wrap; padding: 1rem; }
+    .yy-source-status { order: 3; width: 100%; justify-content: center; }
+    .yy-source-foot { flex-direction: column; align-items: flex-start; gap: 0.4rem; padding: 0.7rem 1rem; }
+    .yy-source-card { margin: 0.6rem 0.8rem 1.6rem; }
+}
