@@ -45,6 +45,14 @@ $flinks = [];
 foreach (db()->query('SELECT * FROM links ORDER BY sort ASC, id ASC')->fetchAll() as $f) {
     $flinks[$f['category']][] = $f;
 }
+
+// 网易云音源在线状态检测(wy.xn--9swa.com:8080,unblock-netease TCP 检测)
+function check_yy_status() {
+    $fp = @fsockopen('wy.xn--9swa.com', 8080, $errno, $errstr, 3);
+    if ($fp) { fclose($fp); return true; }
+    return false;
+}
+$yyOnline = check_yy_status();
 // 分组顺序保持原站顺序(工具/资源/教程/娱乐)
 $groupOrder = ['工具与效率', '资源与下载', '教程与导航', '娱乐与其他'];
 uasort($groups, function ($a, $b) use ($groupOrder) {
@@ -218,6 +226,27 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
                                             <?php endforeach; ?>
                                         </div>
                                     </section>
+                                <?php if ($gname === '工具与资源'): ?>
+                                    <!-- 网易云音源卡片 -->
+                                    <div class="yy-source-card <?= $yyOnline ? 'is-online' : 'is-offline' ?>">
+                                        <div class="yy-source-main">
+                                            <div class="yy-source-icon"><i class="fas fa-music" aria-hidden="true"></i></div>
+                                            <div class="yy-source-info">
+                                                <h3>网易云音源 <span class="yy-badge">unblock-netease</span></h3>
+                                                <p class="yy-source-desc">网易云音乐解锁服务,可配置为代理使用</p>
+                                                <p class="yy-source-url">音源地址:<code>http://wy.xn--9swa.com:8080</code></p>
+                                            </div>
+                                            <div class="yy-source-status">
+                                                <span class="yy-status-dot"></span>
+                                                <span class="yy-status-text"><?= $yyOnline ? '音源在线' : '音源维护中' ?></span>
+                                            </div>
+                                        </div>
+                                        <div class="yy-source-foot">
+                                            <span><i class="fas fa-info-circle" aria-hidden="true"></i> 使用:网易云客户端/洛雪音乐代理设置中填入上方地址</span>
+                                            <a href="http://wy.xn--9swa.com:8080" target="_blank" rel="noopener noreferrer">音源地址 <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
                                 <?php endforeach; ?>
                                 </div>
                             </div>
@@ -345,6 +374,10 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
                         <?= e($icp) ?>
                     </a>
                     <?php endif; ?>
+                    <a href="https://github.com/JiangMak-Yiu/jiang-home" target="_blank" rel="noopener noreferrer" class="footer-link">
+                        <i class="fab fa-github"></i>
+                        开源地址
+                    </a>
                 </div>
             </div>
         </div>
