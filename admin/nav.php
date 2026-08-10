@@ -26,6 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $type, $groupName, (int)($_POST['sort'] ?? 0),
         ]);
         flash_set('ok', '已添加');
+        log_action('新增导航', trim($_POST['name'] ?? ''));
     } elseif ($action === 'update' && isset($_POST['id'])) {
         $stmt = $pdo->prepare('UPDATE nav_links SET name=?, url=?, icon=?, description=?, type=?, group_name=?, sort=? WHERE id=?');
         $stmt->execute([
@@ -36,9 +37,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $type, $groupName, (int)($_POST['sort'] ?? 0), (int)$_POST['id'],
         ]);
         flash_set('ok', '已更新');
+        log_action('修改导航', trim($_POST['name'] ?? '') . ' #' . (int)$_POST['id']);
     } elseif ($action === 'delete' && isset($_POST['id'])) {
         $stmt = $pdo->prepare('DELETE FROM nav_links WHERE id=?');
         $stmt->execute([(int)$_POST['id']]);
+        log_action('删除导航', '#' . (int)$_POST['id']);
         flash_set('ok', '已删除');
     }
     redirect('/admin/nav.php');

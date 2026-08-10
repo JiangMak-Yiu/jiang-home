@@ -17,11 +17,13 @@ if (isset($_GET['do']) && $_GET['do'] === 'backup') {
     try {
         // VACUUM INTO 生成一致性备份(SQLite 3.27+)
         db()->exec("VACUUM INTO " . $pdo_quote = "'" . str_replace("'", "''", $backupDir . '/' . $name) . "'");
+        log_action('备份', $name);
         flash_set('ok', "备份成功: {$name}");
     } catch (Exception $e) {
         // 备用方案:直接复制文件
         $src = DB_PATH;
         if (@copy($src, $backupDir . '/' . $name)) {
+            log_action('备份', $name . '(文件复制)');
             flash_set('ok', "备份成功(文件复制): {$name}");
         } else {
             flash_set('error', '备份失败: ' . $e->getMessage());
@@ -50,6 +52,7 @@ if (isset($_GET['delete'])) {
     $path = $backupDir . '/' . $file;
     if (preg_match('/^site-backup-[\d-]+\.db$/', $file) && file_exists($path)) {
         unlink($path);
+        log_action('删除备份', $file);
         flash_set('ok', "已删除备份: {$file}");
     }
     redirect('/admin/backup.php');

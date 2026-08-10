@@ -23,12 +23,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$r['name'], $r['url'], $r['icon'], '', $r['description'], '推荐网站', 99]);
             $pdo->prepare('UPDATE friend_requests SET status=? WHERE id=?')->execute(['approved', $id]);
             flash_set('ok', "已通过「{$r['name']}」并加入友链");
+            log_action('通过申请', $r['name'] . ' → ' . $r['url']);
         }
     } elseif ($action === 'reject' && $id) {
         $pdo->prepare('UPDATE friend_requests SET status=? WHERE id=?')->execute(['rejected', $id]);
+        log_action('拒绝申请', '#' . $id);
         flash_set('ok', '已拒绝该申请');
     } elseif ($action === 'delete' && $id) {
         $pdo->prepare('DELETE FROM friend_requests WHERE id=?')->execute([$id]);
+        log_action('删除申请', '#' . $id);
         flash_set('ok', '已删除记录');
     }
     redirect('/admin/requests.php');

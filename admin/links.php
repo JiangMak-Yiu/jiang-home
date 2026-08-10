@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             (int)($_POST['sort'] ?? 0),
         ]);
         flash_set('ok', '友链已添加');
+        log_action('新增友链', trim($_POST['name'] ?? ''));
     } elseif ($action === 'update' && isset($_POST['id'])) {
         $stmt = $pdo->prepare('UPDATE links SET name=?, url=?, icon=?, cover=?, description=?, category=?, sort=? WHERE id=?');
         $stmt->execute([
@@ -38,9 +39,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             (int)$_POST['id'],
         ]);
         flash_set('ok', '友链已更新');
+        log_action('修改友链', trim($_POST['name'] ?? '') . ' #' . (int)$_POST['id']);
     } elseif ($action === 'delete' && isset($_POST['id'])) {
         $stmt = $pdo->prepare('DELETE FROM links WHERE id=?');
         $stmt->execute([(int)$_POST['id']]);
+        log_action('删除友链', '#' . (int)$_POST['id']);
         flash_set('ok', '友链已删除');
     }
     redirect('/admin/links.php');

@@ -10,10 +10,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $fields = ['site_title', 'site_desc', 'site_notice', 'site_icp', 'site_footer',
                'site_hero_name', 'site_hero_desc', 'site_qq_url', 'site_tg_url',
-               'site_avatar', 'site_roles', 'site_typing'];
+               'site_avatar', 'site_roles', 'site_typing', 'custom_css'];
     foreach ($fields as $f) {
         set_setting($f, trim($_POST[$f] ?? ''));
     }
+    log_action('保存设置', '站点设置已更新');
     flash_set('ok', '设置已保存');
     redirect('/admin/settings.php');
 }
@@ -21,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $vals = [];
 foreach (['site_title', 'site_desc', 'site_notice', 'site_icp', 'site_footer',
           'site_hero_name', 'site_hero_desc', 'site_qq_url', 'site_tg_url',
-          'site_avatar', 'site_roles', 'site_typing'] as $f) {
+          'site_avatar', 'site_roles', 'site_typing', 'custom_css'] as $f) {
     $vals[$f] = setting($f);
 }
 
@@ -71,6 +72,11 @@ flash_show();
     <label class="field">
         <span>ICP 备案号(留空不显示)</span>
         <input type="text" name="site_icp" value="<?= e($vals['site_icp']) ?>" maxlength="60">
+    </label>
+    <label class="field">
+        <span>自定义 CSS(注入前台页面,可微调样式;留空不注入)</span>
+        <textarea name="custom_css" placeholder="/* 例如:.hero { background: #0D1B2E; } */" maxlength="4000"><?= e($vals['custom_css']) ?></textarea>
+        <span class="hint">直接写入 &lt;style&gt; 标签,注意不要包含 &lt;style&gt; 本身</span>
     </label>
     <label class="field">
         <span>QQ 群链接(留空不显示)</span>

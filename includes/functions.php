@@ -88,8 +88,9 @@ function log_action(string $action, string $detail = ''): void
 {
     try {
         $pdo = db();
-        $stmt = $pdo->prepare('INSERT INTO admin_logs (username, action, detail, ip) VALUES (?,?,?,?)');
+        $stmt = $pdo->prepare('INSERT INTO admin_logs (created_at, username, action, detail, ip) VALUES (?,?,?,?,?)');
         $stmt->execute([
+            date('Y-m-d H:i:s'),
             $_SESSION['username'] ?? 'system',
             $action,
             mb_substr($detail, 0, 500),
@@ -111,8 +112,10 @@ function record_visit(): void
         $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
         if (preg_match('/(bot|crawl|spider|slurp|bingpreview|googlebot|curl|python-requests)/i', $ua)) return;
         $pdo = db();
-        $stmt = $pdo->prepare('INSERT INTO visits (ip, page, ua, referer) VALUES (?,?,?,?)');
+        $stmt = $pdo->prepare('INSERT INTO visits (date, created_at, ip, page, ua, referer) VALUES (?,?,?,?,?,?)');
         $stmt->execute([
+            date('Y-m-d'),
+            date('Y-m-d H:i:s'),
             client_ip(),
             mb_substr($uri, 0, 200),
             mb_substr($ua, 0, 300),

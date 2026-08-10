@@ -49,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         $_SESSION['uid'] = (int)$user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['last_active'] = time();
+        log_action('登录', $user['username']);
         redirect('/admin/dashboard.php');
     }
 
