@@ -15,8 +15,12 @@ $icp     = setting('site_icp', '');
 $qqUrl   = setting('site_qq_url', '');
 $tgUrl   = setting('site_tg_url', '');
 $avatar  = setting('site_avatar', './favicon.ico');
+$customCss = setting('custom_css', '');
 $rolesRaw = setting('site_roles', 'fa-child:小学生,fa-seedling:小白,fa-trash-alt:废物');
 $typingRaw = setting('site_typing', '编程,公益,创新,分享');
+
+// 访问埋点(PV/UV)
+record_visit();
 
 // 角色标签: "图标:文字" 逗号分隔
 $roles = [];
@@ -80,6 +84,10 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
     <!-- 网站图标设置 -->
     <link rel="icon" href="favicon.ico" type="image/x-icon">
     <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <?php if ($customCss !== ''): ?>
+    <!-- 自定义样式(后台设置) -->
+    <style><?= $customCss ?></style>
+    <?php endif; ?>
     
     <!-- 外部CSS资源引入 -->
     <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css">

@@ -75,6 +75,29 @@ function init_schema(PDO $pdo): void
         locked_until TEXT NOT NULL DEFAULT ''
     )");
 
+    // 访问统计(PV/UV,前台埋点)
+    $pdo->exec("CREATE TABLE IF NOT EXISTS visits (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT NOT NULL DEFAULT (date('now')),
+        ip TEXT NOT NULL DEFAULT '',
+        page TEXT NOT NULL DEFAULT '',
+        ua TEXT NOT NULL DEFAULT '',
+        referer TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_visits_date ON visits(date)');
+
+    // 后台操作日志
+    $pdo->exec("CREATE TABLE IF NOT EXISTS admin_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at TEXT NOT NULL DEFAULT (datetime('now')),
+        username TEXT NOT NULL DEFAULT '',
+        action TEXT NOT NULL DEFAULT '',
+        detail TEXT NOT NULL DEFAULT '',
+        ip TEXT NOT NULL DEFAULT ''
+    )");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS idx_admin_logs_time ON admin_logs(id)');
+
     // 兼容迁移:links 表补 cover 列(友链封面图)
     $cols = $pdo->query('PRAGMA table_info(links)')->fetchAll();
     $hasCover = false;

@@ -69,3 +69,60 @@ function base_url(): string
 {
     return '';
 }
+
+/** 获取客户端 IP */
+function client_ip(): string
+{
+    foreach (['HTTP_X_FORWARDED_FOR', 'HTTP_CF_CONNECTING_IP', 'REMOTE_ADDR'] as $k) {
+        $v = $_SERVER[$k] ?? '';
+        if ($v !== '') {
+            $first = explode(',', $v)[0];
+            return trim($first);
+        }
+    }
+    return '';
+}
+
+/** 记录后台操作日志 */
+function log_action(string $action, string $detail = ''): void
+{
+    try {
+        $pdo = db();
+        $stmt = $pdo->prepare('INSERT INTO admin_logs (username, action, detail, ip) VALUES (?,?,?,?)');
+        $stmt->execute([
+            $_SESSION['username'] ?? 'system',
+            $action,
+            mb_substr($detail, 0, 500),
+            client_ip(),
+        ]);
+    } catch (Throwable $e) {
+        // 日志失败不影响主流程
+    }
+}
+
+/** 前台访问埋点(PV/UV),在首页调用 */
+function record_visit(): void
+{
+    try {
+        if (PHP_SAPI === 'cli') return;
+        // 排除后台与常见爬虫
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        if (strpos($uri, '/admin') === 0) return;
+        $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        if (preg_match('/(bot|crawl|spider|slurp|bingpreview|googlebot|curl|python-requests)/i', $ua)) return;
+        $pdo = db();
+        $stmt = $pdo->prepare('INSERT INTO visits (ip, page, ua, referer) VALUES (?,?,?,?)');
+        $stmt->execute([
+            client_ip(),
+            mb_substr($uri, 0, 200),
+            mb_substr($ua, 0, 300),
+            mb_substr($_SERVER['HTTP_REFERER'] ?? '', 0, 300),
+        ]);
+        // 定期清理 90 天前的数据
+        if (mt_rand(1, 200) === 1) {
+            $pdo->exec("DELETE FROM visits WHERE date < date('now', '-90 days')");
+        }
+    } catch (Throwable $e) {
+        // 埋点失败不影响页面
+    }
+}
