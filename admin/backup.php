@@ -78,7 +78,10 @@ flash_show();
 <div class="card">
     <h2 class="card-title">立即备份</h2>
     <p class="muted" style="margin-bottom:14px">点击按钮生成当前数据的完整备份文件,保存在 <code>data/backup/</code> 目录</p>
-    <a class="btn btn-primary" href="/admin/backup.php?do=backup">🛡️ 立即备份</a>
+    <a class="btn btn-primary" href="/admin/backup.php?do=backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        立即备份
+    </a>
 </div>
 
 <div class="card">

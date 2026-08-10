@@ -9,6 +9,7 @@ function admin_header(string $active = ''): void
     // 图标:简洁线性 SVG
     $ico = [
         'dashboard' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+        'health'    => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
         'stats'     => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>',
         'nav'       => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>',
         'links'     => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
@@ -22,6 +23,7 @@ function admin_header(string $active = ''): void
     ];
     $menu = [
         'dashboard' => ['仪表盘', '/admin/dashboard.php'],
+        'health'    => ['站点巡检', '/admin/health.php'],
         'stats'     => ['访问统计', '/admin/stats.php'],
         'nav'       => ['导航管理', '/admin/nav.php'],
         'links'     => ['友链管理', '/admin/links.php'],
@@ -51,7 +53,7 @@ function admin_header(string $active = ''): void
         </div>
         <nav class="nav">
             <div class="nav-label">管理</div>
-            <?php foreach (['dashboard', 'stats', 'nav', 'links', 'requests'] as $key): ?>
+            <?php foreach (['dashboard', 'health', 'stats', 'nav', 'links', 'requests'] as $key): ?>
             <a class="nav-item <?= $active === $key ? 'active' : '' ?>" href="<?= $menu[$key][1] ?>"><?= $ico[$key] ?><?= $menu[$key][0] ?></a>
             <?php endforeach; ?>
             <div class="nav-label">工具</div>
