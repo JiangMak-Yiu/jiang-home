@@ -108,7 +108,7 @@ a:hover { text-decoration: underline; }
     gap: 3px;
 }
 
-.content { flex: 1; padding: 30px 34px 70px; max-width: 1160px; }
+.content { flex: 1; padding: 30px 34px 70px; }
 
 /* ---- 标题 ---- */
 .page-title { font-size: 25px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.01em; }
