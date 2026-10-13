@@ -11,14 +11,14 @@ const SESSION_TIMEOUT = 1800;
 function require_login(): void
 {
     if (empty($_SESSION['uid'])) {
-        redirect('/admin/');
+        redirect('/admin/login.php');
     }
     // 空闲超时检查
     $now = time();
     $last = (int)($_SESSION['last_active'] ?? 0);
     if ($last && ($now - $last) > SESSION_TIMEOUT) {
         session_unset();
-        redirect('/admin/?timeout=1');
+        redirect('/admin/login.php?timeout=1');
     }
     $_SESSION['last_active'] = $now;
 }

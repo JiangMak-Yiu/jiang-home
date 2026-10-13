@@ -1,100 +1,67 @@
 <?php
 /**
- * 后台登录页
+ * 江江.com 后台 -- 单页 Tab 架构
+ *
+ * 所有功能在同一页面内以 Tab 切换,不再每个功能一个页面。
+ * 旧地址(/admin/nav.php 等)保留为薄转发,见各文件。
  */
-session_start();
 require_once __DIR__ . '/includes/auth.php';
+require_login();
+require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/includes/handlers.php';
 
-// 已登录则直接进仪表盘
-if (!empty($_SESSION['uid'])) {
-    redirect('/admin/dashboard.php');
-}
+$pdo = db();
 
-$error = '';
-if (isset($_GET['timeout'])) {
-    $error = '登录已超时,请重新登录';
-}
-$ip = $_SERVER['REMOTE_ADDR'] ?? '';
-$maxFails = 5;      // 连续失败 5 次
-$lockMinutes = 15;  // 锁定 15 分钟
+/* ---------- 输出流动作(必须在任何 HTML 之前) ---------- */
+try_backup_download();
+try_export($pdo);
 
-// 检查是否被锁定
-if ($ip) {
-    $stmt = db()->prepare('SELECT fails, locked_until FROM login_attempts WHERE ip=?');
-    $stmt->execute([$ip]);
-    $attempt = $stmt->fetch();
-    if ($attempt && $attempt['locked_until'] !== '') {
-        $until = strtotime($attempt['locked_until']);
-        if ($until > time()) {
-            $mins = ceil(($until - time()) / 60);
-            $error = "失败次数过多,已锁定,请 {$mins} 分钟后再试";
-        }
+/* ---------- 写操作统一分发 ---------- */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $action = $_POST['action'] ?? '';
+    $scope  = $_POST['scope'] ?? '';
+
+    if ($scope === 'nav' && in_array($action, ['add', 'update', 'delete', 'move', 'top', 'bulk_delete', 'bulk_move'], true)) {
+        handle_nav($pdo);
+    } elseif ($scope === 'links' && in_array($action, ['add', 'update', 'delete', 'bulk_delete'], true)) {
+        handle_links($pdo);
+    } elseif ($scope === 'requests' && in_array($action, ['approve', 'reject', 'delete', 'bulk', 'clear_done'], true)) {
+        handle_requests($pdo);
+    } elseif ($action === 'save_settings') {
+        handle_settings($pdo);
+    } elseif ($action === 'change_password') {
+        handle_password($pdo);
     }
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
-    $username = trim($_POST['username'] ?? '');
-    $password = $_POST['password'] ?? '';
-
-    $stmt = db()->prepare('SELECT * FROM users WHERE username = ?');
-    $stmt->execute([$username]);
-    $user = $stmt->fetch();
-
-    if ($user && password_verify($password, $user['password_hash'])) {
-        // 登录成功:清空失败记录
-        if ($ip) {
-            db()->prepare('DELETE FROM login_attempts WHERE ip=?')->execute([$ip]);
-        }
-        session_regenerate_id(true);
-        $_SESSION['uid'] = (int)$user['id'];
-        $_SESSION['username'] = $user['username'];
-        $_SESSION['last_active'] = time();
-        log_action('登录', $user['username']);
-        redirect('/admin/dashboard.php');
-    }
-
-    // 记录失败
-    if ($ip) {
-        $pdo = db();
-        $stmt = $pdo->prepare('SELECT fails FROM login_attempts WHERE ip=?');
-        $stmt->execute([$ip]);
-        $fails = (int)($stmt->fetchColumn() ?: 0) + 1;
-        $locked = $fails >= $maxFails ? date('Y-m-d H:i:s', time() + $lockMinutes * 60) : '';
-        $pdo->prepare('INSERT INTO login_attempts (ip, fails, locked_until) VALUES (?,?,?)
-            ON CONFLICT(ip) DO UPDATE SET fails=excluded.fails, locked_until=excluded.locked_until')
-            ->execute([$ip, $fails, $locked]);
-        $error = $fails >= $maxFails
-            ? "连续失败 {$maxFails} 次,已锁定 {$lockMinutes} 分钟"
-            : "用户名或密码错误(还可尝试 " . ($maxFails - $fails) . " 次)";
-    } else {
-        $error = '用户名或密码错误';
-    }
+/* ---------- GET 动作:备份 ---------- */
+if (($_GET['tab'] ?? '') === 'backup' && in_array($_GET['action'] ?? '', ['backup', 'delete'], true)) {
+    handle_backup($pdo, $_GET['action']);
 }
-?>
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>登录 - 江江.com 后台</title>
-<link rel="stylesheet" href="/assets/admin.css">
-</head>
-<body class="login-body">
-<div class="login-box">
-    <h1 class="login-title">江江.com 后台</h1>
-    <?php if ($error): ?><div class="flash flash-error"><?= e($error) ?></div><?php endif; ?>
-    <form method="post" autocomplete="off">
-        <label class="field">
-            <span>用户名</span>
-            <input type="text" name="username" required autofocus>
-        </label>
-        <label class="field">
-            <span>密码</span>
-            <input type="password" name="password" required>
-        </label>
-        <button class="btn btn-primary btn-block" type="submit">登 录</button>
-    </form>
-    <p class="login-back"><a href="/">← 返回前台</a></p>
-</div>
-</body>
-</html>
+
+$tab = current_tab();
+$tabSubs = [
+    'dashboard' => '欢迎回来,' . ($_SESSION['username'] ?? '') . ' · ' . date('Y-m-d H:i'),
+    'nav'       => '分组导航 · 支持搜索 / 排序 / 批量操作',
+    'links'     => '友链增删改 · 支持搜索与批量删除',
+    'requests'  => '前台「申请友链」提交的申请,通过后自动加入友链(默认分类:推荐网站)',
+    'health'    => '一键并发检测导航里全部站点的可用性',
+    'stats'     => '前台首页埋点统计,数据保留 90 天',
+    'logs'      => '后台登录与关键操作记录',
+    'settings'  => '站点标题 / Hero 文案 / 公告 / 页脚等',
+    'export'    => '导出为 CSV(Excel 可直接打开)或 JSON,便于备份与迁移',
+    'backup'    => '备份包含全部站点数据(导航链接、友链、申请记录、设置)',
+    'system'    => '服务器环境与站点数据概览',
+    'password'  => '建议使用 12 位以上、包含大小写与符号的密码',
+];
+
+// 待审申请数量(侧栏红点)
+$pendCount = (int)$pdo->query("SELECT COUNT(*) FROM friend_requests WHERE status='pending'")->fetchColumn();
+
+admin_header($tab, $tabSubs[$tab] ?? '', $pendCount);
+flash_show();
+
+require __DIR__ . '/panels/' . $tab . '.php';
+
+admin_footer();
