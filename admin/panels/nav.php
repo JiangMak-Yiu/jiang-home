@@ -24,7 +24,7 @@ $totalNav = count($featured) + count($groupsRaw);
     <aside class="filter-rail">
         <div class="rail-head">分组</div>
         <a class="rail-item active" data-filter="all" href="javascript:;">全部 <span><?= $totalNav ?></span></a>
-        <a class="rail-item" data-filter="featured" href="javascript:;">常用入口 <span><?= count($featured) ?></span></a>
+        <a class="rail-item" data-filter="featured" href="javascript:;">热门站点 <span><?= count($featured) ?></span></a>
         <?php foreach ($grouped as $gname => $items): ?>
         <a class="rail-item" data-filter="<?= e($gname) ?>" href="javascript:;"><?= e($gname) ?> <span><?= count($items) ?></span></a>
         <?php endforeach; ?>
@@ -53,7 +53,7 @@ $totalNav = count($featured) + count($groupsRaw);
         </form>
 
         <section class="nav-section" data-section="featured">
-            <h2 class="section-title">常用入口 <span class="muted small">(<?= count($featured) ?>)</span></h2>
+            <h2 class="section-title">热门站点 <span class="muted small">(<?= count($featured) ?>)</span></h2>
             <?php if (!$featured): ?>
             <div class="empty"><div>暂无站点,点右上角添加</div></div>
             <?php else: ?>
@@ -114,7 +114,7 @@ $totalNav = count($featured) + count($groupsRaw);
             <label class="field">
                 <span>位置</span>
                 <select name="type" id="nm-type" onchange="Nav.onTypeChange()">
-                    <option value="featured">常用入口(首页推荐区)</option>
+                    <option value="featured">热门站点(首页推荐区)</option>
                     <option value="group">分组(站点索引)</option>
                 </select>
             </label>

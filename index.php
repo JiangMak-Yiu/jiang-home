@@ -37,7 +37,7 @@ foreach (explode(',', $rolesRaw) as $r) {
 // 打字机词组
 $typing = array_values(array_filter(array_map('trim', explode(',', $typingRaw))));
 
-// 常用入口
+// 热门站点
 $featured = db()->query("SELECT * FROM nav_links WHERE type='featured' ORDER BY sort ASC, id ASC")->fetchAll();
 // 站点索引(按分组)
 $groups = [];
@@ -207,8 +207,8 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
 
                         <!-- 网站导航卡片区域 -->
                         <div class="home-links">
-                            <div class="link-block-title">常用入口</div>
-                            <div class="site-cards featured-links" role="list" aria-label="常用入口">
+                            <div class="link-block-title">热门站点</div>
+                            <div class="site-cards featured-links" role="list" aria-label="热门站点">
                                 <?php foreach ($featured as $item): ?>
                                 <a href="<?= e($item['url']) ?>" target="_blank" rel="noopener noreferrer" class="site-card" role="listitem">
                                     <i class="fas <?= e($item['icon']) ?>" aria-hidden="true"></i>

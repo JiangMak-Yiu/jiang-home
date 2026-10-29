@@ -3409,11 +3409,12 @@ body.page-ready .reveal-group {
     border: 1px solid rgba(135, 180, 232, 0.2);
     border-radius: 14px;
     background: rgba(8, 13, 23, 0.56);
-    padding: 0.9rem 0;
+    /* 左右也要留内边距，否则卡片和标题条直接顶着外框边线 */
+    padding: 0.9rem;
 }
 
 .link-group h4 {
-    margin: 0 1rem 0.85rem;
+    margin: 0 0 0.85rem;   /* 左右缩进交给 .link-group 的 padding，避免两边重复 */
     display: flex;
     align-items: center;
     gap: 10px;
@@ -3495,6 +3496,11 @@ body.page-ready .reveal-group {
         margin-right: 0;
         padding-left: 0;
         padding-right: 0;
+    }
+
+    /* 手机上收窄一点，卡片别被挤太小，但必须留出左右内边距 */
+    .link-group {
+        padding: 0.8rem 0.7rem;
     }
 
     .link-group h4 {

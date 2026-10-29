@@ -76,7 +76,7 @@ function handle_nav(PDO $pdo): void
             trim($_POST['description'] ?? ''), $type, $groupName,
         ]);
         nav_reorder_group($pdo, $type, $groupName);
-        log_action('新增导航', trim($_POST['name'] ?? '') . ' [' . ($type === 'featured' ? '常用入口' : $groupName) . ']');
+        log_action('新增导航', trim($_POST['name'] ?? '') . ' [' . ($type === 'featured' ? '热门站点' : $groupName) . ']');
         flash_set('ok', '已添加「' . trim($_POST['name'] ?? '') . '」');
     } elseif ($action === 'update' && isset($_POST['id'])) {
         $id = (int)$_POST['id'];
