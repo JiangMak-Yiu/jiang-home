@@ -22,6 +22,13 @@ $typingRaw = setting('site_typing', '编程,公益,创新,分享');
 // 访问埋点(PV/UV)
 record_visit();
 
+// 本地访问统计(替代第三方计数服务，展示数加基数偏移)
+$pvShown = 0; $uvShown = 0;
+try {
+    $pvShown = 350000 + (int)db()->query('SELECT COUNT(*) FROM visits')->fetchColumn();
+    $uvShown = 350000 + (int)db()->query("SELECT COUNT(DISTINCT ip) FROM visits WHERE ip != ''")->fetchColumn();
+} catch (Throwable $e) { /* 统计失败不影响页面 */ }
+
 // 角色标签: "图标:文字" 逗号分隔
 $roles = [];
 foreach (explode(',', $rolesRaw) as $r) {
@@ -51,14 +58,26 @@ foreach (db()->query('SELECT * FROM links ORDER BY sort ASC, id ASC')->fetchAll(
 }
 
 // 网易云音源在线状态检测(wy.xn--9swa.com:8080,unblock-netease TCP 检测)
+// 注意：这个探测是同步的，目标不可达时会拖慢整页首字节。目标长时间不通，
+// 所以改成「短超时 + 结果缓存 120 秒」，坏的时候最多每 2 分钟吃一次 0.6 秒。
 function check_yy_status() {
-    $fp = @fsockopen('wy.xn--9swa.com', 8080, $errno, $errstr, 3);
-    if ($fp) { fclose($fp); return true; }
-    return false;
+    $cacheFile = __DIR__ . '/data/yy_status.cache';
+    $ttl = 120;
+    if (is_file($cacheFile) && (time() - @filemtime($cacheFile)) < $ttl) {
+        $cached = trim((string)@file_get_contents($cacheFile));
+        if ($cached === '1' || $cached === '0') {
+            return $cached === '1';
+        }
+    }
+    $fp = @fsockopen('wy.xn--9swa.com', 8080, $errno, $errstr, 0.6);
+    $ok = (bool)$fp;
+    if ($fp) { fclose($fp); }
+    @file_put_contents($cacheFile, $ok ? '1' : '0');
+    return $ok;
 }
 $yyOnline = check_yy_status();
 // 分组顺序保持原站顺序(工具/资源/教程/娱乐)
-$groupOrder = ['工具与效率', '资源与下载', '教程与导航', '娱乐与其他'];
+$groupOrder = ['工具与资源', '资源与下载', '娱乐与账号', '江江作品'];
 uasort($groups, function ($a, $b) use ($groupOrder) {
     $ka = array_search($a[0]['group_name'], $groupOrder);
     $kb = array_search($b[0]['group_name'], $groupOrder);
@@ -91,10 +110,11 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
     
     <!-- 外部CSS资源引入 -->
     <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="preload" href="style.css" as="style">
+    <!-- 字体自托管(assets/fonts),不再依赖 fonts.googleapis.com,避免部分网络下字体回退 -->
+    <link rel="preload" href="assets/fonts/ZCOOLKuaiLe.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/fonts/local-fonts.css?v=1">
+    <link rel="stylesheet" href="style.css?v=759a1b81">
+    <link rel="preload" href="style.css?v=759a1b81" as="style">
 
     <!-- 结构化数据标记(Schema.org)，提升SEO效果 -->
     <script type="application/ld+json">
@@ -114,7 +134,6 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
     }
     </script>
 
-    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </head>
 <body>
     <!-- 加载动画 -->
@@ -133,7 +152,7 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
 
     <?php if ($notice): ?>
     <!-- 进站公告弹窗(自动展开/自动关闭) -->
-    <div class="entry-notice is-hidden" role="dialog" aria-label="进站公告" aria-live="polite" data-entry-notice-id="2026-03-sites">
+    <div class="entry-notice is-hidden" role="dialog" aria-label="进站公告" aria-live="polite" data-entry-notice-id="2026-12-nav">
         <div class="entry-notice-inner">
             <div class="entry-notice-header">
                 <div class="entry-notice-headline">
@@ -234,7 +253,7 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
                                             <?php endforeach; ?>
                                         </div>
                                     </section>
-                                <?php if ($gname === '工具与资源'): ?>
+                                <?php if ($gname === '江江作品'): ?>
                                     <!-- 网易云音源卡片 -->
                                     <div class="yy-source-card <?= $yyOnline ? 'is-online' : 'is-offline' ?>">
                                         <div class="yy-source-main">
@@ -353,12 +372,12 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
                     <div class="stats-item">
                         <i class="fas fa-eye"></i>
                         <span>总访问量</span>
-                        <span id="busuanzi_value_site_pv">0</span>
+                        <span><?= number_format($pvShown) ?></span>
                     </div>
                     <div class="stats-item">
                         <i class="fas fa-user"></i>
                         <span>访客数</span>
-                        <span id="busuanzi_value_site_uv">0</span>
+                        <span><?= number_format($uvShown) ?></span>
                     </div>
                 </div>
 
@@ -395,6 +414,6 @@ uasort($groups, function ($a, $b) use ($groupOrder) {
     <?php if ($typing): ?>
     <script>window.JJ_TYPING = <?= json_encode($typing, JSON_UNESCAPED_UNICODE) ?>;</script>
     <?php endif; ?>
-    <script src="script.js"></script>
+    <script src="script.js?v=759a1b81"></script>
 </body>
 </html>

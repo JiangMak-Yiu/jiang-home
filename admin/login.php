@@ -70,32 +70,112 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $error === '') {
         $error = '用户名或密码错误';
     }
 }
+
+// 登录页左栏的站点读数(真实数据,取不到就显示 0,不影响登录)
+$navCount = $linkCount = $weekPv = 0;
+try {
+    $navCount  = (int)db()->query("SELECT COUNT(*) FROM nav_links")->fetchColumn();
+    $linkCount = (int)db()->query("SELECT COUNT(*) FROM links")->fetchColumn();
+    $weekPv    = (int)db()->query("SELECT COUNT(*) FROM visits WHERE date >= date('now','-6 days')")->fetchColumn();
+} catch (Throwable $e) {
+    // 统计失败不影响登录
+}
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>登录 - 江江.com 后台</title>
+<meta name="robots" content="noindex, nofollow">
+<title>登录 · 江江.com 后台</title>
 <link rel="stylesheet" href="https://cdn.staticfile.org/font-awesome/6.4.0/css/all.min.css">
 <link rel="stylesheet" href="/assets/admin.css?v=4">
+<link rel="stylesheet" href="/assets/admin-login.css?v=2">
 </head>
 <body class="login-body">
-<div class="login-box">
-    <h1 class="login-title">江江.com 后台</h1>
-    <?php if ($error): ?><div class="flash flash-error"><?= e($error) ?></div><?php endif; ?>
-    <form method="post" autocomplete="off">
-        <label class="field">
-            <span>用户名</span>
-            <input type="text" name="username" required autofocus>
-        </label>
-        <label class="field">
-            <span>密码</span>
-            <input type="password" name="password" required>
-        </label>
-        <button class="btn btn-primary btn-block" type="submit">登 录</button>
-    </form>
-    <p class="login-back"><a href="/">← 返回前台</a></p>
+<div class="lg-shell">
+
+    <aside class="lg-brand">
+        <div class="lg-brand-top">
+            <span class="lg-dot" aria-hidden="true"></span>
+            <span>JIANGJIANG · ADMIN</span>
+        </div>
+
+        <div class="lg-brand-main">
+            <span class="lg-rule" aria-hidden="true"></span>
+            <h1 class="lg-wordmark">江江<em>.com</em></h1>
+            <p class="lg-brand-sub">站点控制台</p>
+            <p class="lg-brand-desc">导航条目、友链、访客数据与站点设置，都在这一处维护。</p>
+        </div>
+
+        <dl class="lg-readout">
+            <div>
+                <dt>导航条目</dt>
+                <dd><?= (int)$navCount ?></dd>
+            </div>
+            <div>
+                <dt>友链</dt>
+                <dd><?= (int)$linkCount ?></dd>
+            </div>
+            <div>
+                <dt>近 7 天访问</dt>
+                <dd><?= number_format($weekPv) ?></dd>
+            </div>
+        </dl>
+    </aside>
+
+    <main class="lg-panel">
+        <div class="lg-card">
+            <p class="lg-eyebrow">SIGN IN</p>
+            <h2 class="lg-title">登录后台</h2>
+            <p class="lg-hint">仅限站长本人使用</p>
+
+            <?php if ($error): ?><div class="flash flash-error" role="alert"><span class="flash-ico" aria-hidden="true">!</span><span><?= e($error) ?></span></div><?php endif; ?>
+
+            <form method="post" class="lg-form">
+                <label class="lg-field">
+                    <span>用户名</span>
+                    <div class="lg-input">
+                        <i class="fas fa-user" aria-hidden="true"></i>
+                        <input type="text" name="username" required autofocus autocomplete="username" spellcheck="false">
+                    </div>
+                </label>
+
+                <label class="lg-field">
+                    <span>密码</span>
+                    <div class="lg-input">
+                        <i class="fas fa-lock" aria-hidden="true"></i>
+                        <input id="lg-pass" type="password" name="password" required autocomplete="current-password">
+                        <button type="button" class="lg-eye" id="lg-eye" aria-label="显示密码" aria-pressed="false">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </label>
+
+                <button class="lg-submit" type="submit">
+                    登录 <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </form>
+
+            <p class="lg-back"><a href="/">← 返回前台</a></p>
+        </div>
+    </main>
+
 </div>
+<script>
+(function () {
+    var btn = document.getElementById('lg-eye');
+    var pass = document.getElementById('lg-pass');
+    if (!btn || !pass) return;
+    btn.addEventListener('click', function () {
+        var show = pass.type === 'password';
+        pass.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+        btn.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+        btn.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+        pass.focus();
+    });
+})();
+</script>
 </body>
 </html>

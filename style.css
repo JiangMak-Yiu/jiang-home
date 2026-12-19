@@ -3697,3 +3697,81 @@ body.page-ready .reveal-group {
     .yy-source-foot { flex-direction: column; align-items: flex-start; gap: 0.4rem; padding: 0.7rem 1rem; }
     .yy-source-card { margin: 0.6rem 0.8rem 1.6rem; }
 }
+
+
+/* 广告拦截提示（左下角） */
+.adblock-tip {
+    position: fixed;
+    left: 18px;
+    bottom: 18px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 330px;
+    padding: 14px 14px 14px 16px;
+    border: 1px solid rgba(142, 196, 255, 0.22);
+    border-radius: 16px;
+    background:
+        linear-gradient(135deg, rgba(52, 152, 219, 0.16) 0%, rgba(117, 228, 198, 0.10) 100%),
+        rgba(8, 12, 22, 0.80);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: rgba(232, 242, 255, 0.92);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    animation: adblock-tip-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.adblock-tip > i {
+    color: rgba(142, 196, 255, 0.92);
+    font-size: 1rem;
+    filter: drop-shadow(0 0 12px rgba(142, 196, 255, 0.4));
+}
+
+.adblock-tip span {
+    flex: 1;
+}
+
+.adblock-tip button {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.18);
+    color: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.adblock-tip button:hover {
+    background: rgba(0, 0, 0, 0.28);
+    transform: translateY(-1px);
+}
+
+.adblock-tip.is-out {
+    animation: adblock-tip-out 0.3s ease forwards;
+}
+
+@keyframes adblock-tip-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes adblock-tip-out {
+    to { opacity: 0; transform: translateY(14px); }
+}
+
+@media (max-width: 520px) {
+    .adblock-tip {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+    }
+}

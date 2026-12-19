@@ -1,0 +1,15 @@
+/* 本地自托管字体:避免 fonts.googleapis.com 在部分网络下不可达导致字体回退 */
+@font-face {
+  font-family: 'ZCOOL KuaiLe';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(ZCOOLKuaiLe.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(PressStart2P.woff2) format('woff2');
+}

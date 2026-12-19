@@ -1,0 +1,338 @@
+/* ==========================================================================
+   江江.com 后台 · 登录页 v1
+   继承 admin.css 的 :root 变量(冷灰基色 + 翡翠强调),只在登录页内生效。
+   目标:把「一个居中的小卡片」换成有纵深、有站点自身读数的一屏。
+   ========================================================================== */
+
+.login-body {
+    display: block;          /* 覆盖 admin.css 的 flex 居中 */
+    padding: 0;
+    background: #070A10;
+    background-image:
+        radial-gradient(1100px 620px at 8% -12%, #0C1524 0%, rgba(12, 21, 36, 0) 62%),
+        radial-gradient(760px 520px at 92% 108%, rgba(16, 185, 129, .07), rgba(16, 185, 129, 0) 66%);
+    background-attachment: fixed;
+}
+
+.lg-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr);
+}
+
+/* ------------------------------ 左:站点本体 ------------------------------ */
+
+.lg-brand {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    padding: 56px clamp(28px, 6vw, 92px) 44px;
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+}
+
+/* 极淡的等高线纹理:只做纵深,不抢视线 */
+.lg-brand::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+        180deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 64px);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 88%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 88%);
+}
+
+.lg-brand-top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-num);
+    font-size: 11px;
+    letter-spacing: .16em;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.lg-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, .14), 0 0 14px rgba(16, 185, 129, .55);
+    flex-shrink: 0;
+}
+
+.lg-brand-main { position: relative; }
+
+.lg-rule {
+    display: block;
+    width: 54px; height: 2px;
+    margin-bottom: 26px;
+    background: linear-gradient(90deg, var(--accent), rgba(16, 185, 129, 0));
+    border-radius: 2px;
+}
+
+.lg-wordmark {
+    font-size: clamp(2.5rem, 4.6vw, 3.7rem);
+    font-weight: 650;
+    letter-spacing: -.035em;
+    line-height: 1.04;
+    color: var(--text);
+}
+
+.lg-wordmark em {
+    font-style: normal;
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: -.01em;
+}
+
+.lg-brand-sub {
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent-2);
+    letter-spacing: .02em;
+}
+
+.lg-brand-desc {
+    margin-top: 12px;
+    max-width: 34ch;
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: var(--text-2);
+}
+
+/* 站点自身读数:真实数据,不是装饰 */
+.lg-readout {
+    position: relative;
+    display: flex;
+    gap: 0;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+}
+
+.lg-readout > div {
+    flex: 1;
+    padding-right: 18px;
+}
+
+.lg-readout > div + div {
+    padding-left: 20px;
+    border-left: 1px solid var(--border);
+}
+
+.lg-readout dt {
+    font-family: var(--font-num);
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.lg-readout dd {
+    font-family: var(--font-num);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -.01em;
+}
+
+/* ------------------------------ 右:表单 ------------------------------ */
+
+.lg-panel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px clamp(20px, 5vw, 64px);
+}
+
+.lg-card {
+    width: 100%;
+    max-width: 372px;
+}
+
+.lg-eyebrow {
+    font-family: var(--font-num);
+    font-size: 10.5px;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+    margin-bottom: 14px;
+}
+
+.lg-title {
+    font-size: 25px;
+    font-weight: 650;
+    letter-spacing: -.02em;
+    color: var(--text);
+}
+
+.lg-hint {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.lg-card .flash { margin-top: 18px; }
+
+.lg-form { margin-top: 24px; }
+
+.lg-field + .lg-field { margin-top: 14px; }
+
+.lg-field > span {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .02em;
+    color: var(--text-2);
+    margin-bottom: 7px;
+}
+
+.lg-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.lg-input:focus-within {
+    border-color: rgba(16, 185, 129, .55);
+    background: rgba(16, 185, 129, .05);
+    box-shadow: var(--ring);
+}
+
+.lg-input > i {
+    flex: 0 0 42px;
+    width: 42px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    transition: color .18s ease;
+}
+
+.lg-input:focus-within > i { color: var(--accent-2); }
+
+.lg-input input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px 12px 0;
+    background: none;
+    border: 0;
+    outline: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    letter-spacing: .01em;
+}
+
+.lg-input input::placeholder { color: rgba(139, 147, 161, .65); }
+
+/* 让浏览器自带的自动填充也贴合深色底 */
+.lg-input input:-webkit-autofill {
+    -webkit-text-fill-color: var(--text);
+    -webkit-box-shadow: 0 0 0 100px #10151D inset;
+    transition: background-color 9999s ease-out;
+}
+
+.lg-eye {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 4px;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .18s ease, background .18s ease;
+}
+
+.lg-eye:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+
+.lg-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px 18px;
+    background: linear-gradient(180deg, var(--accent-2), var(--accent));
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--accent-ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+.lg-submit i { font-size: 12px; transition: transform .18s ease; }
+
+.lg-submit:hover {
+    filter: brightness(1.06);
+    box-shadow: 0 10px 26px rgba(16, 185, 129, .22);
+}
+
+.lg-submit:hover i { transform: translateX(3px); }
+
+.lg-submit:active { transform: translateY(1px); }
+
+.lg-submit:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+}
+
+.lg-back {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 12.5px;
+}
+
+.lg-back a { color: var(--muted); }
+
+.lg-back a:hover { color: var(--accent-2); text-decoration: none; }
+
+/* ------------------------------ 响应式 ------------------------------ */
+
+@media (max-width: 900px) {
+    .lg-shell { grid-template-columns: 1fr; }
+
+    .lg-brand {
+        gap: 22px;
+        padding: 26px 24px 22px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .lg-brand::after { mask-image: linear-gradient(180deg, rgba(0, 0, 0, .8), transparent); }
+
+    .lg-rule { margin-bottom: 16px; }
+
+    .lg-wordmark { font-size: 2rem; }
+
+    .lg-brand-desc { display: none; }
+
+    .lg-brand-sub { margin-top: 8px; font-size: 13px; }
+
+    .lg-readout { padding-top: 14px; }
+
+    .lg-readout dd { font-size: 17px; }
+
+    .lg-panel { padding: 30px 24px 44px; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lg-input, .lg-eye, .lg-submit, .lg-submit i { transition: none !important; }
+}

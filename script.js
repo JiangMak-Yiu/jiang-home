@@ -365,33 +365,61 @@ document.addEventListener('DOMContentLoaded', () => {
 
 });
 
-// 访问量基数偏移:从几十万开始显示
+
+
+
+/* 广告拦截检测：命中则在左下角提示，可关闭，30 天内不再打扰 */
 (function () {
-    const OFFSET = 350000;
-    const pv = document.getElementById('busuanzi_value_site_pv');
-    const uv = document.getElementById('busuanzi_value_site_uv');
-    if (!pv) return;
+    var KEY = 'jj_adblock_tip';
+    var tipEl = null;
 
-    const apply = () => {
-        // 只处理一次,避免重复累加
-        const v = parseInt(String(pv.textContent).replace(/[^\d]/g, ''), 10);
-        if (!isNaN(v) && v < OFFSET) {
-            pv.textContent = (v + OFFSET).toLocaleString('en-US');
-            if (uv) {
-                const u = parseInt(String(uv.textContent).replace(/[^\d]/g, ''), 10);
-                if (!isNaN(u) && u < OFFSET) {
-                    uv.textContent = (u + OFFSET).toLocaleString('en-US');
-                }
-            }
-        }
-    };
+    // 诱饵元素：正常渲染高度 250；被拦截插件隐藏/清零高度
+    var bait = document.createElement('div');
+    bait.className = 'adsbox ad-banner adsbygoogle';
+    bait.style.cssText = 'position:absolute;left:-9999px;top:0;width:300px;height:250px;pointer-events:none';
+    document.body.appendChild(bait);
 
-    // busuanzi 异步写入,轮询检测(最多 20 秒)
-    let tries = 0;
-    const timer = setInterval(() => {
-        apply();
-        if (++tries > 20) clearInterval(timer);
-    }, 1000);
-    // 页面可见时立即尝试一次
-    document.addEventListener('visibilitychange', apply);
-})(); 
+    function blocked() {
+        var cs = getComputedStyle(bait);
+        return bait.offsetHeight === 0 || bait.offsetParent === null ||
+            cs.display === 'none' || cs.visibility === 'hidden';
+    }
+
+    function dismissed() {
+        try {
+            var t = localStorage.getItem(KEY);
+            // ponytail: 关一次静音 30 天，想永久静音就把这行改成 return true
+            return t && Date.now() - Number(t) < 30 * 864e5;
+        } catch (e) { return false; }
+    }
+
+    function show() {
+        if (tipEl || dismissed()) return;
+        tipEl = document.createElement('div');
+        tipEl.className = 'adblock-tip';
+        tipEl.innerHTML = '<i class="fas fa-shield-alt"></i>' +
+            '<span>检测到广告拦截插件，关掉它会有更好的体验。</span>' +
+            '<button type="button" aria-label="关闭">&times;</button>';
+        tipEl.querySelector('button').addEventListener('click', function () {
+            try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { }
+            tipEl.classList.add('is-out');
+            var el = tipEl;
+            tipEl = null;
+            setTimeout(function () { el.remove(); }, 320);
+        });
+        document.body.appendChild(tipEl);
+    }
+
+    function hide() {
+        if (!tipEl) return;
+        tipEl.remove();
+        tipEl = null;
+    }
+
+    function check() {
+        if (blocked()) show(); else hide();
+    }
+
+    setTimeout(check, 800); // 给拦截插件留注入时间
+    setInterval(check, 5000); // 中途关掉插件 → 提示自动消失
+})();
